@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00507a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Icon List">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Icon Free Checklist</title>
+<meta name="claude:search" content="An interactive checklist of everything included at no extra cost on Royal Caribbean's Icon of the Seas: waterslides, pools, shows, live music, themed parties, kids clubs, daily activities and free dining. Tick items off as you do them, filter by kids, adults-only, reservations or parties, and watch a little ship sail across the progress bar. Works like a cruise bucket list or onboard to-do list.">
+<style>
+/* VOICE everyday, holiday-bright but tidy
+   IDEA the ship's daily Cruise Compass crossed with a bucket list you tick off on deck
+   PICTURE deep-sea header band where a ship sails along the horizon as you complete items
+   COLOUR white ground, deep ocean blue band, aqua support, sun yellow accent, coral for adults-only
+   TYPE Archivo condensed 900 for signage-style titles + Archivo for text
+   LAYOUT band with title and big %, sticky controls, section links, one column of sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#05202b);--ink:light-dark(#0c2230,#e6f4f7);--soft:light-dark(#5a6f7a,#9fb9c3);--line:light-dark(#d9e8ec,#16404f);--card:light-dark(#f2fafb,#0a2c3a);--sea:light-dark(#00507a,#013a55);--aqua:#19c3c0;--sun:#ffd23f;--coral:light-dark(#d9473a,#ff7a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sea);color:#fff;padding-top:max(clamp(24px,4vw,44px),calc(env(safe-area-inset-top) + 12px))}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-stretch:75%;font-weight:900;font-size:clamp(34px,6vw,52px);line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.top p{margin:8px 0 0;color:#cfe9f2;max-width:56ch}
+.big{text-align:right}
+.big b{display:block;font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-stretch:75%;font-weight:900;font-size:clamp(48px,9vw,80px);line-height:1;color:var(--sun)}
+.big span{color:#cfe9f2;white-space:nowrap}
+.sea{position:relative;height:92px;margin-top:10px}
+.sea svg{position:absolute;inset:0;width:100%;height:100%}
+#ship{transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="row">
+   <div>
+    <h1>Icon of the Seas: the free list</h1>
+    <p>Everything included in your fare, itemized. Tick things off as you go; your ticks are saved on this phone and it works offline.</p>
+   </div>
+   <div class="big"><b id="pct">0%</b><span id="cnt">0 of 0 done</span></div>
+  </div>
+  <div class="sea"><svg id="seaSvg" aria-hidden="true"></svg></div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top))!important;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 200px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+#q:focus-visible,.chip:focus-visible,.btn:focus-visible,.it input:focus-visible+.box{outline:3px solid var(--aqua);outline-offset:2px}
+.chip,.btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.btn.warn{color:var(--coral)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:thin}
+.nav a{flex:none;font-size:14px;color:var(--soft);text-decoration:none;padding:6px 10px;border-radius:8px;background:var(--card)}
+.nav a b{color:var(--ink);font-weight:700}
+@media(max-width:600px){.ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ctl::-webkit-scrollbar{display:none}#q{flex:0 0 190px}.chip,.btn{flex:none}}
+.confirm{display:none;gap:8px;align-items:center;font-size:14px;padding-top:8px}
+.confirm.on{display:flex;flex-wrap:wrap}
+</style>
+<div class="bar">
+ <div class="wrap">
+  <div class="ctl">
+   <input id="q" type="search" placeholder="Search, e.g. slide, pizza, 70s" aria-label="Search the checklist">
+   <button class="chip" data-f="all" aria-pressed="true">All</button>
+   <button class="chip" data-f="k" aria-pressed="false">Kids</button>
+   <button class="chip" data-f="a" aria-pressed="false">Adults only</button>
+   <button class="chip" data-f="p" aria-pressed="false">Parties</button>
+   <button class="chip" data-f="r" aria-pressed="false">Reserve in app</button>
+   <button class="btn" id="hide" aria-pressed="false">Hide done</button>
+   <button class="btn warn" id="reset">Reset</button>
+  </div>
+  <div class="confirm" id="confirm">Clear every tick? <button class="btn warn" id="yes">Yes, clear all</button><button class="btn" id="no">Keep them</button></div>
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+ </div>
+</div>
+
+<style>
+main{padding-bottom:40px}
+.sec{padding-top:28px}
+.sh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:6px}
+h2{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-stretch:75%;font-weight:800;font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.sh .n{color:var(--soft);font-size:14px;white-space:nowrap}
+.sub{color:var(--soft);font-size:15px;margin:8px 0 4px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--aqua);border-radius:3px;transition:width .4s}
+ul{list-style:none;margin:0;padding:0}
+.it{border-bottom:1px solid var(--line)}
+.it label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:12px 4px;cursor:pointer}
+.it input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:26px;height:26px;border:2px solid var(--soft);border-radius:7px;display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.box svg{width:16px;height:16px;opacity:0}
+.it input:checked+.box{background:var(--aqua);border-color:var(--aqua)}
+.it input:checked+.box svg{opacity:1}
+.nm{font-weight:650}
+.it input:checked~.tx .nm{text-decoration:line-through;text-decoration-color:var(--aqua);text-decoration-thickness:2px;color:var(--soft)}
+.nt{display:block;color:var(--soft);font-size:14.5px;margin-top:1px}
+.tg{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;margin:4px 4px 0 0;white-space:nowrap}
+.t-k{background:color-mix(in srgb,var(--aqua) 22%,transparent)}
+.t-a{background:color-mix(in srgb,var(--coral) 20%,transparent);color:var(--coral)}
+.t-r{background:color-mix(in srgb,var(--sun) 45%,transparent)}
+.t-p{background:color-mix(in srgb,var(--sea) 18%,transparent)}
+.t-c{border:1px dashed var(--soft);color:var(--soft)}
+.empty{color:var(--soft);padding:24px 4px;display:none}
+.paid{margin-top:36px;background:var(--card);border-radius:14px;padding:18px 20px}
+.paid h2{font-size:24px}
+.paid ul{columns:2 260px;column-gap:28px;margin-top:10px}
+.paid li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.paid li b{font-weight:650}
+.fine{color:var(--soft);font-size:13.5px;margin-top:18px}
+</style>
+<main class="wrap">
+ <div id="list"></div>
+ <p class="empty" id="empty">Nothing matches. Try another word or filter.</p>
+ <section class="paid" id="paid">
+  <h2>Heads-up: these cost extra</h2>
+  <p class="sub">Some of these show up on "things to do" lists but aren't included in your fare.</p>
+  <ul>
+   <li><b>Crown's Edge</b> skywalk and swing over the ocean</li>
+   <li><b>Arcade games</b> in Playmakers and Surfside (roughly $1 to $3 a play)</li>
+   <li><b>Casino Royale</b></li>
+   <li><b>Bingo</b> (cards are purchased)</li>
+   <li><b>Royal Escape Room: The Observatorium</b>, Deck 6, about $20 to $30 per person; book in the app</li>
+   <li><b>Vitality Spa</b> treatments and the thermal suite</li>
+   <li><b>Specialty dining</b>: Chops, Izumi, Hooked, Giovanni's, Empire Supper Club, Pier 7 and others</li>
+   <li><b>Drinks</b> beyond the basics: soda, alcohol, specialty coffee, Starbucks</li>
+   <li><b>Cabanas</b> at Chill Island, Surfside and The Hideaway</li>
+   <li><b>Private karaoke rooms</b> and some fitness classes (spin, yoga)</li>
+   <li><b>Laser tag</b> has been reported both free and about $10; check the app</li>
+   <li><b>Coastal Kitchen</b> and <b>The Grove</b> dining are for suite guests</li>
+  </ul>
+ </section>
+ <p class="fine">Shows, party themes and times change by sailing. Your daily Cruise Compass in the Royal Caribbean app has the schedule; items marked "if scheduled" have run on Icon but may not be on yours.</p>
+</main>
+
+<script>
+{
+const S=[
+{id:"thrill",n:"Thrills",t:"Thrills & active fun",s:"Thrill Island and the sports decks. Category 6 slides have been closed on and off since spring 2026, so check which are running when you board. Height minimums apply on some slides.",i:[
+["c6-bolt","Frightening Bolt","Category 6: the tallest drop slide at sea",""],
+["c6-drop","Pressure Drop","Category 6: the first open free-fall slide at sea",""],
+["c6-chase","Storm Chasers","Category 6: twin mat-racing slides, race someone head to head",""],
+["c6-hunt","Hurricane Hunter","Category 6: family raft slide",""],
+["c6-surge","Storm Surge","Category 6: family raft slide",""],
+["c6-all","Ride every Category 6 slide that's open","Check the board at Thrill Island for what's running",""],
+["flow-surf","FlowRider: stand-up surf","Surf simulator; sign a waiver at the desk",""],
+["flow-boogie","FlowRider: bodyboard","Easier lie-down ride on the same wave",""],
+["climb","Adrenaline Peak climbing wall","Six lanes, beginner to advanced routes",""],
+["climb-race","Race up the wall side by side","Pick two lanes and go",""],
+["golf","Lost Dunes mini golf","Nine holes on Deck 16, no reservation needed",""],
+["skate","Open ice skating at Absolute Zero","Skates provided; sessions on sea days","r"],
+["bball","Sports Court: basketball","Equipment provided",""],
+["volley","Sports Court: volleyball","",""],
+["pickle","Sports Court: pickleball","",""],
+["pingpong","Table tennis","",""],
+["dodge","Dodgeball game","Run by activity staff","c"],
+["tourney","Join a staff-run tournament","Basketball, mini golf or ping pong; times in the app","c"],
+["track","Run or walk the outdoor track","Deck 5",""],
+["gym","Work out in the Fitness Center","Two-deck gym; some classes cost extra",""]
+]},
+{id:"chill",n:"Pools",t:"Pools, chill spots & views",s:"Seven pools, nine whirlpools and eight neighborhoods.",i:[
+["royalbay","Royal Bay Pool","Chill Island: the largest pool at sea",""],
+["swimtonic","Swim & Tonic","Swim-up bar pool; the pool is free, drinks are extra",""],
+["cove","The Cove","Oceanfront infinity pool on Chill Island",""],
+["watersedge","Water's Edge","Family pool with ocean views",""],
+["hideaway","The Hideaway","Suspended infinity pool with a DJ; adults only","a"],
+["cloud17","Cloud 17","Sky-high adults-only pool deck","a"],
+["whirl","Hot-tub hop","Try at least three of the nine whirlpools",""],
+["park","Stroll Central Park","Open-air park with real plants",""],
+["dome","AquaDome by daylight","Glass dome and the shapeshifting waterfall",""],
+["overlook","The Overlook and its pods","Panoramic lounge in the AquaDome; drinks extra",""],
+["pearl","The Pearl","Kinetic glass sculpture and stairway on the Royal Promenade",""],
+["promenade","Royal Promenade with the ocean-facing terrace","First Royal Caribbean promenade open to the outdoors",""],
+["sailaway","Watch sail-away from the top deck","Leaving Miami",""],
+["sunset","Catch a sunset off the aft","The Hideaway or Surfside terraces",""],
+["sunrise","Catch a sunrise","Early lap on the track",""]
+]},
+{id:"shows",n:"Shows",t:"Shows",s:"Main-stage shows are free; reserve seats in the app to skip the standby line.",i:[
+["oz","The Wizard of Oz","Royal Theater headline musical with a tornado and flying effects","r"],
+["effectors","The Effectors: The Origin Story","Royal Theater","r"],
+["showband","Showband! Live. Music Now.","Royal Theater, featuring the ship's musicians","r"],
+["aquaaction","AQUA ACTION!","AquaTheater: high diving, slackline, trampolines, extreme sports","r"],
+["starburst","Starburst: Elemental Beauty","Absolute Zero ice show","r"],
+["onceupon","Once Upon a Time: The King's Royal Ball","Fairy-tale ice show; a Zamboni carriage gives kids a spin","r"],
+["pvm","Pirates vs Mermaids","AquaTheater family show","rc"],
+["headliner","Guest headliner act","Rotating comedians, magicians or musicians in the Royal Theater","c"],
+["comedylive","Adult Comedy LIVE!","Royal Theater, ages 18+","a"],
+["fountain","AquaTheater fountain show","Water and light in the AquaDome","c"],
+["strings","Sunset Strings","Live strings in the AquaTheater","c"],
+["veterans","Veterans Tribute","AquaTheater","c"],
+["cdnight","Cruise Director Night","Absolute Zero","c"],
+["ntt","Name That Tune game show","","c"],
+["gameshow","A big game show in Absolute Zero","Contestants pulled from the crowd","c"]
+]},
+{id:"music",n:"Music",t:"Live music, comedy & lounges",s:"Walking in and watching is free; drinks are extra.",i:[
+["dueling","Dueling Pianos","Request a song and sing along, Royal Promenade",""],
+["lous","Lou's Jazz 'n Blues","Live jazz and blues",""],
+["boleros","Boleros","Latin band; samba, salsa, merengue and bachata",""],
+["musichall","Music Hall","Two-story venue with rotating cover bands",""],
+["pointfeather","Point & Feather","English pub with a live guitarist and darts",""],
+["schooner","Schooner Bar","Nautical bar with a pianist",""],
+["karaoke","Spotlight Karaoke","Take the main stage in front of a crowd",""],
+["attic","The Attic comedy club","Stand-up sets; adults-only shows","a"],
+["overlookmusic","Live music at The Overlook","","c"],
+["chillband","Pool-deck band or DJ on Chill Island","",""],
+["stowaway","Spot the Stowaway Piano","A piano that pops up in elevators and odd corners","c"]
+]},
+{id:"parties",n:"Parties",t:"Themed parties & special events",s:"Each one itemized. Dress-up themes are optional but half the fun.",i:[
+["bigwelcome","The Big Welcome: 70s party and midnight balloon drop","Royal Promenade; bell-bottoms, platforms, disco",""+"p"],
+["caribbean","Caribbean night","Tropical prints and a deck party","p"],
+["whitenight","White night","Wear all white",""+"p"],
+["lettherebe","Let There Be Light party","Absolute Zero; white outfits become screens for projections","pc"],
+["red","RED: A Nightclub Experience","DJ and effects in Absolute Zero, ages 18+","pa"],
+["parade","Royal Promenade parade","Once a cruise; the Ships Ahoy! parade has floats including a yellow submarine","p"],
+["sailparty","Sail-away pool party","Live music on the pool decks as you leave port","p"],
+["dressbest","Dress Your Best night","The cruise's dressy nights; photos at The Pearl","p"],
+["fatherdaughter","Father-Daughter Dance","Mothers and sons are welcome too","pk"],
+["shush","Family SHUSH Silent Party","Headphone dance party for families","pkc"],
+["silentdisco","Adult silent disco","","pac"],
+["bigshark","Big Shark Block Party","Surfside dance party with Admiral Awesome; Baby Shark and friends","pk"],
+["festival","Surfside Family Festival","Live music plus giant bowling, ring toss and darts","pk"],
+["steelpan","Steel Pan Family Jam","Families get instruments and kid-friendly sheet music","pk"],
+["hideawayparty","Hideaway pool party","DJ sets at the suspended infinity pool","pa"]
+]},
+{id:"kids",n:"Kids",t:"Kids & family",s:"Adventure Ocean is included for the 8 and 10 year olds; register them on day one.",i:[
+["splashaway","Splashaway Bay","Kids' aqua park in Surfside","k"],
+["babybay","Baby Bay","Splash zone for the littlest ones","k"],
+["playscape","Playscape","Climbable play area in Surfside","k"],
+["carousel","Ride the carousel","Beach-themed carousel in Surfside","k"],
+["ao-explore","Adventure Ocean: Explorers","Ages 6 to 8","k"],
+["ao-voyage","Adventure Ocean: Voyagers","Ages 9 to 11","k"],
+["bedtime","Once Upon a Bedtime Story","Admiral Awesome reads original bedtime stories","kc"],
+["familytrivia","Family trivia or game show","","kc"]
+]},
+{id:"daily",n:"Daily",t:"Daily activities",s:"Check the Cruise Compass each morning for times.",i:[
+["trivia","Trivia","Several themes a day",""],
+["dance","Dance class","Line dancing, salsa or the party's routine",""],
+["porttalk","Destination talk","Tips for the next port",""],
+["ropes","Royal Ropes bracelet","Free bracelet; collect ropes at shop events","c"],
+["artpreview","Art auction preview","Free to browse and attend","c"],
+["quest","The Quest adult game show","Royal Caribbean's adult scavenger-hunt show","ac"],
+["poolgames","Pool-deck games and contests","","c"],
+["freeclass","A free fitness session","Stretch or walk classes; spin and yoga cost extra","c"]
+]},
+{id:"food",n:"Food",t:"Free food & drink",s:"Tick each one as you try it.",i:[
+["mdr","Main Dining Room dinner","Decks 3, 4 and 5; three-course themed menus",""],
+["wj","Windjammer","Globally inspired buffet",""],
+["surfeat","Surfside Eatery","Family-friendly buffet",""],
+["market","AquaDome Market","Food hall with five stands; try all five",""],
+["parkcafe","Park Café","Quick sandwiches and salads in Central Park",""],
+["sorrentos","Sorrento's","Pizza by the slice on the Royal Promenade",""],
+["pearlcafe","The Pearl Café","Panini, salads and sweets",""],
+["elloco","El Loco Fresh","Self-serve Mexican",""],
+["surfbites","Surfside Bites","Sweet and salty snacks",""],
+["sprinkles","Sprinkles","Unlimited soft-serve ice cream",""],
+["basecamp","Basecamp","Thrill Island snack window; some items extra",""],
+["roomsvc","Room-service continental breakfast","Delivery fees apply to other items","c"],
+["basics","Free basics","Drip coffee, tea, lemonade, iced tea and water",""]
+]}
+];
+const TAG={k:["Kids","t-k"],a:["Adults only","t-a"],r:["Reserve in app","t-r"],p:["Party","t-p"],c:["If scheduled","t-c"]};
+const KEY="icon-free-checklist-v1";
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+let filt="all",hide=false,q="";
+const tick='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const list=document.getElementById("list");
+list.innerHTML=S.map(s=>`<section class="sec" id="${s.id}"><div class="sh"><h2>${s.t}</h2><span class="n" data-n="${s.id}"></span></div><div class="meter"><i data-m="${s.id}"></i></div><p class="sub">${s.s}</p><ul>${s.i.map(([id,n,nt,tg])=>`<li class="it" data-id="${id}" data-tags="${tg}" data-txt="${(n+" "+nt+" "+s.t).toLowerCase().replace(/"/g,"")}"><label><input type="checkbox" id="cb-${id}"><span class="box">${tick}</span><span class="tx"><span class="nm">${n}</span>${nt?`<span class="nt">${nt}</span>`:""}${[...new Set(tg)].map(c=>`<span class="tg ${TAG[c][1]}">${TAG[c][0]}</span>`).join("")}</span></label></li>`).join("")}</ul></section>`).join("");
+const nav=document.getElementById("nav");
+nav.innerHTML=S.map(s=>`<a href="#${s.id}">${s.n} <b data-nv="${s.id}"></b></a>`).join("");
+for(const cb of list.querySelectorAll("input")){const id=cb.id.slice(3);cb.checked=!!done[id];cb.addEventListener("change",()=>{if(cb.checked)done[id]=1;else delete done[id];save();update()})}
+const seaSvg=document.getElementById("seaSvg");
+let lastP=0;
+const drawSea=()=>{const W=seaSvg.clientWidth,H=seaSvg.clientHeight;if(!W)return;const y=H-30;let w="";for(let x=0;x<=W+40;x+=40)w+=`<path d="M${x} ${y+12} q10 -6 20 0 t20 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;
+seaSvg.innerHTML=`<rect x="0" y="${y+4}" width="${W}" height="${H-y}" fill="rgba(0,0,0,.18)"/>${w}<line x1="0" y1="${y+4}" x2="${W}" y2="${y+4}" stroke="rgba(255,255,255,.5)"/><rect id="wake" x="0" y="${y+2}" height="4" width="0" fill="#19c3c0" rx="2"/><g id="ship"><path d="M0 0 h96 l-10 16 h-78 z" fill="#fff"/><path d="M0 0 h96 l-3 5 h-90 z" fill="#19c3c0"/><rect x="12" y="-14" width="68" height="14" rx="2" fill="#fff"/><rect x="20" y="-25" width="48" height="11" rx="2" fill="#e6f4f7"/><rect x="30" y="-34" width="26" height="9" rx="2" fill="#fff"/><path d="M58 -46 h12 l-2 12 h-10 z" fill="#ffd23f"/>${[...Array(8)].map((_,i)=>`<rect x="${16+i*8}" y="-10" width="4" height="4" rx="1" fill="#00507a"/>`).join("")}${[...Array(5)].map((_,i)=>`<rect x="${24+i*8}" y="-21" width="4" height="4" rx="1" fill="#00507a"/>`).join("")}</g>`;
+placeShip(lastP)};
+function placeShip(p){const W=seaSvg.clientWidth,H=seaSvg.clientHeight,y=H-30,sw=96;const x=(W-sw)*p;const sh=seaSvg.querySelector("#ship"),wk=seaSvg.querySelector("#wake");if(sh)sh.setAttribute("transform",`translate(${x.toFixed(1)} ${y-12})`);if(wk)wk.setAttribute("width",Math.max(0,x+10).toFixed(1))}
+const seaRO=new ResizeObserver(drawSea);seaRO.observe(seaSvg);
+function update(){let tot=0,dn=0;for(const s of S){const n=s.i.length,d=s.i.filter(x=>done[x[0]]).length;tot+=n;dn+=d;document.querySelector(`[data-n="${s.id}"]`).textContent=`${d} of ${n}`;document.querySelector(`[data-m="${s.id}"]`).style.width=(n?d/n*100:0)+"%";document.querySelector(`[data-nv="${s.id}"]`).textContent=`${d}/${n}`}
+const p=tot?dn/tot:0;lastP=p;document.getElementById("pct").textContent=Math.round(p*100)+"%";document.getElementById("cnt").textContent=`${dn} of ${tot} done`;placeShip(p);apply()}
+function apply(){let shown=0;for(const li of list.querySelectorAll(".it")){const tg=li.dataset.tags,id=li.dataset.id;let ok=(filt==="all"||tg.includes(filt))&&(!q||li.dataset.txt.includes(q))&&!(hide&&done[id]);li.style.display=ok?"":"none";if(ok)shown++}
+for(const sec of list.querySelectorAll(".sec")){sec.style.display=[...sec.querySelectorAll(".it")].some(l=>l.style.display!=="none")?"":"none"}
+document.getElementById("empty").style.display=shown?"none":"block"}
+for(const c of document.querySelectorAll(".chip"))c.addEventListener("click",()=>{filt=c.dataset.f;for(const o of document.querySelectorAll(".chip"))o.setAttribute("aria-pressed",o===c);apply()});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();apply()});
+const hb=document.getElementById("hide");hb.addEventListener("click",()=>{hide=!hide;hb.setAttribute("aria-pressed",hide);hb.textContent=hide?"Show done":"Hide done";apply()});
+const cf=document.getElementById("confirm");
+document.getElementById("reset").addEventListener("click",()=>cf.classList.add("on"));
+document.getElementById("no").addEventListener("click",()=>cf.classList.remove("on"));
+document.getElementById("yes").addEventListener("click",()=>{done={};save();for(const cb of list.querySelectorAll("input"))cb.checked=false;cf.classList.remove("on");update()});
+update();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
